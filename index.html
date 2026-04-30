@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Royal Inquiry ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5; 
+            background-image: radial-gradient(#d4af37 0.5px, transparent 0.5px), radial-gradient(#d4af37 0.5px, #f5f5f5 0.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            font-family: 'Georgia', serif;
+            text-align: center;
+            overflow: hidden;
+            transition: background-color 0.8s ease;
+        }
+
+        .container {
+            background: #fffdfa;
+            padding: 2.5rem;
+            border-radius: 5px;
+            border: 8px double #d4af37;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 85%;
+            max-width: 420px;
+            z-index: 1;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .media-style {
+            width: 170px;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #d4af37;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Envelope Styling */
+        #envelope-wrapper {
+            display: none;
+            perspective: 1000px;
+            cursor: pointer;
+            margin: 20px auto;
+            width: 200px;
+            height: 150px;
+            background: #fffdfa;
+            border: 2px solid #d4af37;
+            position: relative;
+            transition: transform 0.5s ease;
+        }
+
+        #envelope-wrapper::after {
+            content: "Tap to Open";
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            right: 0;
+            font-style: italic;
+            color: #8b0000;
+        }
+
+        /* Fly Away Animation */
+        @keyframes flyAway {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            20% { transform: translate(-20px, -50px) scale(0.8) rotate(-10deg); }
+            40% { transform: translate(40px, -150px) scale(0.6) rotate(15deg); }
+            100% { transform: translate(500px, -600px) scale(0) rotate(45deg); opacity: 0; }
+        }
+
+        .flying {
+            animation: flyAway 2s ease-in forwards !important;
+        }
+
+        .flower-img {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 10px;
+            border: 2px solid #d4af37;
+            display: none;
+            margin: 0 auto;
+            animation: fadeIn 1.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 { color: #8b0000; font-size: 1.8rem; font-style: italic; }
+        .buttons { display: flex; justify-content: center; gap: 20px; margin-top: 25px; }
+        
+        button {
+            padding: 14px 28px;
+            border-radius: 4px;
+            border: 1px solid #d4af37;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Georgia', serif;
+            text-transform: uppercase;
+        }
+
+        #yesBtn { background-color: #8b0000; color: #f5f5f5; }
+        #noBtn { background-color: transparent; border: 1px solid #ccc; }
+        
+        .pulse-glow { animation: glowing 1.5s infinite; }
+        @keyframes glowing {
+            0% { box-shadow: 0 0 5px #8b0000; }
+            50% { box-shadow: 0 0 25px #ff0000, 0 0 40px #d4af37; }
+            100% { box-shadow: 0 0 5px #8b0000; }
+        }
+
+        #celebration, #flower-page { display: none; }
+        #wait-wait-text { display: none; font-size: 1.5rem; color: #8b0000; font-style: italic; margin-top: 15px; }
+
+        .heart {
+            position: fixed;
+            bottom: -10px;
+            font-size: 20px;
+            color: #8b0000;
+            pointer-events: none;
+            animation: floatUp 4s linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-100vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Page 1 -->
+    <div class="container" id="main-content">
+        <div class="img-container">
+            <img src="us.jpeg" alt="Our Portrait" class="media-style">
+        </div>
+        <h1>Devansh, would you do me the honor of being my boyfriend?</h1>
+        <div class="buttons">
+            <button id="yesBtn" onclick="celebrate()">I Shall</button>
+            <button id="noBtn" onclick="makeYesBigger()">Decline</button>
+        </div>
+    </div>
+
+    <!-- Page 2 -->
+    <div id="celebration" class="container">
+        <div class="img-container">
+            <video id="successVideo" class="media-style" autoplay muted loop playsinline>
+                <source src="celebration.mp4" type="video/mp4">
+            </video>
+        </div>
+        <h1>The Ton Shall Hear of This! 🥰 ❤️</h1>
+        <div id="wait-wait-text">Wait, wait...</div>
+    </div>
+
+    <!-- Envelope Holder -->
+    <div id="envelope-wrapper" onclick="openEnvelope()">
+        <div style="width: 0; height: 0; border-left: 100px solid transparent; border-right: 100px solid transparent; border-top: 80px solid #d4af37; position: absolute; top:0;"></div>
+    </div>
+
+    <!-- Page 3 -->
+    <div id="flower-page" class="container">
+        <img src="flowers.jpeg" alt="Flowers" class="flower-img" id="finalFlowers">
+    </div>
+
+    <script>
+        let yesSize = 1;
+        const messages = ["Are you quite certain?", "Consider your heart...", "Devansh, I implore you...", "A most cruel jest!", "I shall be inconsolable...", "Yield to Yes!"];
+        let messageIndex = 0;
+
+        function playMusic() {
+            const audio = document.getElementById('bgMusic');
+            audio.play().catch(() => {});
+        }
+
+        function makeYesBigger() {
+            playMusic(); 
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            yesBtn.classList.add('pulse-glow');
+            yesSize += 0.4;
+            yesBtn.style.transform = `scale(${yesSize})`;
+            if (messageIndex < messages.length) {
+                noBtn.innerText = messages[messageIndex];
+                messageIndex++;
+            }
+        }
+
+        function celebrate() {
+            playMusic();
+            document.getElementById('main-content').style.display = 'none';
+            const celebrationContainer = document.getElementById('celebration');
+            celebrationContainer.style.display = 'block';
+            
+            startConfetti();
+
+            setTimeout(() => { document.getElementById('wait-wait-text').style.display = 'block'; }, 35000);
+
+            setTimeout(() => {
+                celebrationContainer.style.display = 'none';
+                document.getElementById('envelope-wrapper').style.display = 'block';
+            }, 39000);
+        }
+
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope-wrapper');
+            envelope.classList.add('flying');
+            
+            setTimeout(() => {
+                envelope.style.display = 'none';
+                document.getElementById('flower-page').style.display = 'block';
+                document.getElementById('finalFlowers').style.display = 'block';
+                setInterval(createHeart, 300);
+            }, 1000);
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 4000);
+        }
+
+        function startConfetti() {
+            var duration = 39 * 1000;
+            var animationEnd = Date.now() + duration;
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                confetti({ particleCount: 40, origin: { x: Math.random(), y: Math.random() - 0.2 }, colors: ['#d4af37', '#8b0000', '#ffffff'] });
+            }, 250);
+        }
+    </script>
+</body>
+</html>
